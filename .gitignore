@@ -43,6 +43,12 @@ ENV/
 env.bak/
 venv.bak/
 
+# Backups, Test Caches & Secrets
+backups/
+.pytest_cache/
+.env
+*.env
+
 # Editor and OS files
 .vscode/
 .idea/
