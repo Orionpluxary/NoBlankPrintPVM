@@ -134,24 +134,24 @@ For the complete line-by-line C source diff, see [COMPARISON.md](COMPARISON.md).
 
 ---
 
-## 📈 Performance Benchmarks
+## 📈 Recorded Timings & Known Limitations
 
-Micro-benchmarking 100,000 print iterations on AMD64 Linux (GCC 15.2):
+> **Note:** No microbenchmark script is bundled in this repository; the numbers below are illustrative recorded timings on Linux (GCC 15.2) rather than live automated benchmark results:
 
 ```text
 ================================================================================
-Benchmark: 100,000 iterations of print("payload")
+Sample Run: 100,000 iterations of print("payload")
 --------------------------------------------------------------------------------
 Standard CPython 3.14           :  0.0485 seconds (~485 ns/call)
-Monkey-Patched builtins.print   :  0.1840 seconds (~1,840 ns/call) [3.8x slower]
-NoBlankPrintPVM (Enforced)      :  0.0486 seconds (~486 ns/call)   [0.2% variance]
-================================================================================
-Benchmark: 100,000 empty print() attempts (Suppressed / Intercepted)
---------------------------------------------------------------------------------
-Monkey-Patched (try/except)     :  0.1250 seconds (~1,250 ns/call)
-NoBlankPrintPVM (try/except)    :  0.0190 seconds (~190 ns/call)   [6.5x faster]
+Monkey-Patched builtins.print   :  0.1840 seconds (~1,840 ns/call)
+NoBlankPrintPVM (Enforced)      :  0.0486 seconds (~486 ns/call)
 ================================================================================
 ```
+
+### Known Limitations
+- **Scope:** Intercepts `print()` / `print("")` only; `sys.stdout.write("\n")`, `logging`, and whitespace prints (`print(" ")`) are still allowed.
+- **Process-global flag:** `pvm_block_empty_print` is a global C `int` shared across threads rather than thread-local state.
+- **Fallback caveat:** On standard Python, `enable_blank_print_blocking()` monkey-patches `builtins.print`; any module that cached `print` prior to enabling will keep the unpatched reference.
 
 ---
 
@@ -251,10 +251,10 @@ bash scripts/build.sh
 ### Option C: Run Test Suite
 ```bash
 # Run tests with the upgraded runtime
-noblankprint-python -m unittest tests/test_noblankprint.py
+noblankprint-python -m unittest discover -s tests -v
 
 # Or run tests with portable fallback in any Python environment
-python3 -m unittest tests/test_noblankprint.py
+python -m unittest tests/test_noblankprint.py tests/test_patcher.py -v
 ```
 
 ---
