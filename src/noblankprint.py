@@ -5,6 +5,15 @@
 # Run or import this module to interact with runtime blank print blocking flags.
 # =============================================================================
 
+# -----------------------------------------------------------------------------
+# LINE MODIFICATIONS & BEHAVIORAL MAPPING TO CPYTHON PVM CHANGES:
+# In NoBlankPrint CPython, empty print suppression is executed natively in C:
+#   - Python/bltinmodule.c: lines 2246-2253 (pvm_block_empty_print evaluation)
+#   - Python/sysmodule.c: lines 2891-2917 (sys.set_block_empty_print / get)
+# In standard Python, the function `_guarded_print` below (lines 35-42) mirrors
+# that exact behavior in user space when native PVM support is not present.
+# -----------------------------------------------------------------------------
+
 import builtins
 import contextlib
 import sys
