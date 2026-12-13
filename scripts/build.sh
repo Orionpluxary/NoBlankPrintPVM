@@ -8,6 +8,7 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 BUILD_DIR="${HOME}/pvm-noblankprint"
 SRC_DIR="${BUILD_DIR}/cpython-src"
 INSTALL_PREFIX="/opt/noblankprint-pvm"
@@ -22,13 +23,12 @@ cd "${BUILD_DIR}"
 
 if [ ! -d "${SRC_DIR}" ]; then
     echo "[1/4] Cloning CPython source..."
-    git clone --depth 1 https://github.com/python/cpython.git "${SRC_DIR}"
+    git clone --depth 1 --branch v3.16.0a2 https://github.com/python/cpython.git "${SRC_DIR}"
 else
     echo "[1/4] CPython source already present at ${SRC_DIR}"
 fi
 
 echo "[2/4] Applying NoBlankPrint patches..."
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 python3 "${SCRIPT_DIR}/patch_cpython.py" "${SRC_DIR}"
 
 echo "[3/4] Configuring and Compiling CPython..."

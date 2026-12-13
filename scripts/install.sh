@@ -7,7 +7,7 @@
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ARCHIVE_CANDIDATES=(
     "${SCRIPT_DIR}/noblankprint-pvm-sdk.tar.gz"
     "${SCRIPT_DIR}/../noblankprint-pvm-sdk.tar.gz"
