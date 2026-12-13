@@ -115,7 +115,7 @@ $ noblankprint-python examples/demo_basic.py
 Execution finished cleanly in 0.0018s with 0 memory leakage.
 ```
 
-**Why it succeeds:** The CPython PVM detects `sys.set_block_empty_print(True)` and blocks empty print operations at the C level in under 200 nanoseconds!
+**Why it succeeds:** The CPython PVM detects `sys.set_block_empty_print(True)` and intercepts empty `print()` / `print("")` calls in C before buffer allocation or stdout I/O.
 
 ---
 
@@ -126,9 +126,9 @@ Execution finished cleanly in 0.0018s with 0 memory leakage.
 | **Interception Layer** | None | User-Space (`builtins.print`) | **C-Level Virtual Machine** |
 | **Empty `print()` Action** | Emits `\n` to stdout | Intercepted in Python | **Intercepted in C Core** |
 | **Empty `print("")` Action** | Emits `\n` to stdout | Intercepted in Python | **Intercepted in C Core** |
-| **Non-Blank Print Overhead** | Baseline (0 ns) | +1,350 ns (+280%) | **< 1 ns (< 0.2%)** |
-| **Memory Allocation on Catch**| Yes (File buffer setup) | Yes (Frame object) | **0 bytes (Instant abort)** |
-| **Bypass Vulnerability** | N/A | Vulnerable to reload/C-APIs | **Hardware-grade C lock** |
+| **Non-Blank Print Overhead** | Baseline | Additional Python call frame overhead | **Single C flag check when active (not microbenchmarked here)** |
+| **Memory Allocation on Catch**| Yes (File buffer setup) | Yes (Frame object) | **Raises before stdout formatting** |
+| **Bypass Vulnerability** | N/A | Vulnerable to reload/C-APIs | **Enforced inside C `builtin_print_impl()`** |
 
 For the complete line-by-line C source diff, see [COMPARISON.md](COMPARISON.md).
 
